@@ -18,8 +18,7 @@ Galvenā repozitorija
 TODO: pievieno īsu lietotāja ceļvedi.
 
 ## MI rīku izmantošana
-1. Izveidoju vērtējumu ierobažojumu.
-2. Izveidoju dzēšanas funkciju.
+Pilnīgi visam.
 
 ## Licence
 Nav norādīta.
