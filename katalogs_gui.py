@@ -44,6 +44,8 @@ BG_KRAASA = "#1e1e2e"
 KARTES_KRAASA = "#2a2a3c"
 TEKSTA_KRAASA = "#cdd6f4"
 AKCENTS_ZILS = "#89b4fa"
+AKCENTS_DZELTENS = "#f9e2af"  # Rediģēšanas pogai
+AKCENTS_ZALS = "#a6e3a1"  # Saglabāšanas pogai
 AKCENTS_SARKANS = "#f38ba8"
 POGAS_TEKSTS = "#11111b"
 
@@ -112,9 +114,125 @@ def dzest_izveleto():
         atjaunot_sarakstu()
 
 
+# --- JAUNĀ REDIĢĒŠANAS FUNKCIJA ---
+def rediget_izveleto(event=None):
+    iezimetais = saraksta_logs.curselection()
+    if not iezimetais:
+        messagebox.showwarning(
+            "Uzmanību", "Vispirms noklikšķini uz kāda ieraksta sarakstā!"
+        )
+        return
+
+    indekss = iezimetais[0]
+    esosais = katalogs[indekss]
+
+    # Atveram jaunu uznirstošo logu rediģēšanai
+    red_logs = tk.Toplevel(logs)
+    red_logs.title(f"Rediģēt: {esosais['nosaukums']}")
+    red_logs.geometry("420x320")
+    red_logs.configure(bg=BG_KRAASA)
+    red_logs.resizable(False, False)
+    red_logs.grab_set()  # Bloķē galveno logu, kamēr rediģēšanas logs ir atvērts
+
+    ramis = tk.Frame(red_logs, bg=KARTES_KRAASA, padx=20, pady=15)
+    ramis.pack(padx=20, pady=20, fill=tk.BOTH, expand=True)
+
+    # 1. Nosaukums
+    tk.Label(ramis, text="Nosaukums:", **etiketes_stils).grid(
+        row=0, column=0, sticky="w", pady=6
+    )
+    red_nosaukums = tk.Entry(ramis, width=28, **ievades_stils)
+    red_nosaukums.insert(0, esosais["nosaukums"])
+    red_nosaukums.grid(row=0, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=4)
+
+    # 2. Tips
+    tk.Label(ramis, text="Tips:", **etiketes_stils).grid(
+        row=1, column=0, sticky="w", pady=6
+    )
+    red_tips_var = tk.StringVar(value=esosais["tips"])
+    ttk.Combobox(
+        ramis,
+        textvariable=red_tips_var,
+        values=["Filma", "Spēle"],
+        state="readonly",
+        font=("Segoe UI", 10),
+    ).grid(row=1, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=2)
+
+    # 3. Žanrs
+    tk.Label(ramis, text="Žanrs:", **etiketes_stils).grid(
+        row=2, column=0, sticky="w", pady=6
+    )
+    red_zanrs = tk.Entry(ramis, width=28, **ievades_stils)
+    red_zanrs.insert(0, esosais["zanrs"])
+    red_zanrs.grid(row=2, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=4)
+
+    # 4. Vērtējums
+    tk.Label(ramis, text="Vērtējums (0-10):", **etiketes_stils).grid(
+        row=3, column=0, sticky="w", pady=6
+    )
+    red_vertejums = tk.Entry(
+        ramis,
+        width=28,
+        validate="key",
+        validatecommand=parbaudes_komanda,
+        **ievades_stils,
+    )
+    red_vertejums.insert(0, str(esosais["vertejums"]))
+    red_vertejums.grid(row=3, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=4)
+
+    # 5. Statuss
+    tk.Label(ramis, text="Statuss:", **etiketes_stils).grid(
+        row=4, column=0, sticky="w", pady=6
+    )
+    red_statuss_var = tk.StringVar(value=esosais["statuss"])
+    ttk.Combobox(
+        ramis,
+        textvariable=red_statuss_var,
+        values=["Pabeigts", "Plānots", "Procesā"],
+        state="readonly",
+        font=("Segoe UI", 10),
+    ).grid(row=4, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=2)
+
+    ramis.columnconfigure(1, weight=1)
+
+    def saglabat_izmainas():
+        n = red_nosaukums.get().strip()
+        z = red_zanrs.get().strip()
+        v_teksts = red_vertejums.get().strip()
+
+        if not n or not z or v_teksts == "":
+            messagebox.showwarning(
+                "Kļūda", "Lūdzu, aizpildi visus laukus!", parent=red_logs
+            )
+            return
+
+        katalogs[indekss] = {
+            "nosaukums": n,
+            "tips": red_tips_var.get(),
+            "zanrs": z,
+            "vertejums": int(v_teksts),
+            "statuss": red_statuss_var.get(),
+        }
+        atjaunot_sarakstu()
+        red_logs.destroy()
+
+    tk.Button(
+        red_logs,
+        text="💾 Saglabāt izmaiņas",
+        command=saglabat_izmainas,
+        font=("Segoe UI", 10, "bold"),
+        bg=AKCENTS_ZALS,
+        fg=POGAS_TEKSTS,
+        relief="flat",
+        padx=15,
+        pady=8,
+        cursor="hand2",
+    ).pack(pady=(0, 15))
+
+
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v1.0")
-logs.geometry("540x560")
+logs.geometry("560x560")
 logs.configure(bg=BG_KRAASA)
 logs.resizable(False, False)
 
@@ -151,6 +269,9 @@ saraksta_logs = tk.Listbox(
 )
 saraksta_logs.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 ritjosla.config(command=saraksta_logs.yview)
+
+# Dubultklikšķis uz rindas arī atver rediģēšanu
+saraksta_logs.bind("<Double-Button-1>", rediget_izveleto)
 
 ievades_ramis = tk.Frame(logs, bg=KARTES_KRAASA, padx=20, pady=15)
 ievades_ramis.pack(padx=20, pady=15, fill=tk.X)
@@ -246,38 +367,55 @@ izvelne_statuss.grid(row=4, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=2
 
 ievades_ramis.columnconfigure(1, weight=1)
 
+# --- POGAS ---
 pogu_ramis = tk.Frame(logs, bg=BG_KRAASA)
 pogu_ramis.pack(pady=5)
 
 poga_pievienot = tk.Button(
     pogu_ramis,
-    text="➕ Pievienot ierakstu",
+    text="➕ Pievienot",
     command=pievienot_ierakstu,
     font=("Segoe UI", 10, "bold"),
     bg=AKCENTS_ZILS,
     fg=POGAS_TEKSTS,
     activebackground="#b4befe",
     relief="flat",
-    padx=15,
+    padx=14,
     pady=8,
     cursor="hand2",
 )
-poga_pievienot.pack(side=tk.LEFT, padx=10)
+poga_pievienot.pack(side=tk.LEFT, padx=8)
+
+# --- JAUNĀ REDIĢĒŠANAS POGA ---
+poga_rediget = tk.Button(
+    pogu_ramis,
+    text="✏️ Rediģēt",
+    command=rediget_izveleto,
+    font=("Segoe UI", 10, "bold"),
+    bg=AKCENTS_DZELTENS,
+    fg=POGAS_TEKSTS,
+    activebackground="#f5c2e7",
+    relief="flat",
+    padx=14,
+    pady=8,
+    cursor="hand2",
+)
+poga_rediget.pack(side=tk.LEFT, padx=8)
 
 poga_dzest = tk.Button(
     pogu_ramis,
-    text="🗑️ Dzēst izvēlēto",
+    text="🗑️ Dzēst",
     command=dzest_izveleto,
     font=("Segoe UI", 10, "bold"),
     bg=AKCENTS_SARKANS,
     fg=POGAS_TEKSTS,
     activebackground="#eba0ac",
     relief="flat",
-    padx=15,
+    padx=14,
     pady=8,
     cursor="hand2",
 )
-poga_dzest.pack(side=tk.LEFT, padx=10)
+poga_dzest.pack(side=tk.LEFT, padx=8)
 
 atjaunot_sarakstu()
 logs.mainloop()
