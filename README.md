@@ -15,10 +15,12 @@ Galvenā repozitorija
 5. Izveidot ierobažojumu, kas neļauj izveidot ierakstu ar tukšām ievadēm. PABEIGTS
 
 ## Kā palaist?
-TODO: pievieno īsu lietotāja ceļvedi.
+1. Lejuplādēt programmu.
+2. Palaist katalogs_gui.py failu.
 
 ## MI rīku izmantošana
 Pilnīgi visam.
 
 ## Licence
-Nav norādīta.
+Izvēlējos MIT licenci, jo vēlos, lai citi drīkst brīvi mācīties no mana koda.
+Programma nevāc nekādus personīgus datus. Visa ievadītā informācija netiek nekur saglabāta.
