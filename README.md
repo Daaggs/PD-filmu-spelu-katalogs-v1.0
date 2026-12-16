@@ -8,16 +8,18 @@ Galvenā repozitorija
 - **Izvēlētais variants: Tkinter**
 
 ## Plānotie uzlabojumi
-- TODO:
-1. Izveidot ierbažojumu, vērtējumam, ko var iedot filmai/spēlei.
-2. Izveidot funkciju izņemt objektu no saraksta.
+1. Izveidot ierobežojumu, vērtējumam, ko var iedot filmai/spēlei. PABEIGTS
+2. Izveidot funkciju izņemt objektu no saraksta. PABEIGTS
 3. Izveidot iespēju rediģēt informāciju par filmu/spēli.
+4. Uzlabot noformējumu.
+5. Izveidot ierobažojumu, kas neļauj izveidot ierakstu ar tukšām ievadēm.
 
 ## Kā palaist?
 TODO: pievieno īsu lietotāja ceļvedi.
 
 ## MI rīku izmantošana
-TODO: norādi, kam izmantoji MI rīkus projekta gaitā.
+1. Izveidoju vērtējumu ierobažojumu.
+2. Izveidoju dzēšanas funkciju.
 
 ## Licence
 Nav norādīta.
