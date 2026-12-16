@@ -42,9 +42,9 @@ katalogs = [
 
 
 def parbaudit_vertejumu(jauna_vertiba):
-    if jauna_vertiba == "":  # Atļauj izdzēst tekstu
+    if jauna_vertiba == "":
         return True
-    if jauna_vertiba.isdigit():  # Atļauj tikai ciparus
+    if jauna_vertiba.isdigit():
         if 0 <= int(jauna_vertiba) <= 10:
             return True
     return False
@@ -64,7 +64,6 @@ def pievienot_ierakstu():
     v_teksts = ievade_vertejums.get()
     s = ievade_statuss.get()
 
-    # Pārbauda, vai vērtējums nav atstāts tukšs
     if v_teksts == "":
         messagebox.showwarning("Kļūda", "Lūdzu, ievadi vērtējumu no 0 līdz 10!")
         return
@@ -87,11 +86,31 @@ def pievienot_ierakstu():
     atjaunot_sarakstu()
 
 
+def dzest_izveleto():
+    """Atrod iezīmēto rindu Listbox un pajautā apstiprinājumu pirms dzēšanas."""
+    iezimetais = saraksta_logs.curselection()  # Atgriež piem. (0,) vai ()
+
+    if not iezimetais:
+        messagebox.showwarning(
+            "Uzmanību", "Vispirms noklikšķini uz kāda ieraksta sarakstā!"
+        )
+        return
+
+    indekss = iezimetais[0]
+    nosaukums = katalogs[indekss]["nosaukums"]
+
+    # Jā / Nē apstiprinājuma logs
+    if messagebox.askyesno(
+        "Apstiprinājums", f"Vai tiešām vēlies izdzēst '{nosaukums}'?"
+    ):
+        katalogs.pop(indekss)
+        atjaunot_sarakstu()
+
+
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v0.1")
-logs.geometry("450x500")
+logs.geometry("450x540")  # Nedaudz palielināts augstums jaunajai pogai
 
-# REĢISTRĒJAM PĀRBAUDES FUNKCIJU LOGAM
 parbaudes_komanda = (logs.register(parbaudit_vertejumu), "%P")
 
 tk.Label(logs, text="Mans katalogs").pack()
@@ -113,7 +132,6 @@ ievade_zanrs = tk.Entry(logs)
 ievade_zanrs.pack()
 
 tk.Label(logs, text="Vērtējums (0-10):").pack()
-# PIESAISTĀM PĀRBAUDI VĒRTĒJUMA LAUKAM
 ievade_vertejums = tk.Entry(
     logs, validate="key", validatecommand=parbaudes_komanda
 )
@@ -123,7 +141,9 @@ tk.Label(logs, text="Statuss (Pabeigts/Plānots):").pack()
 ievade_statuss = tk.Entry(logs)
 ievade_statuss.pack()
 
-tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=10)
+tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=5)
+
+tk.Button(logs, text="Dzēst izvēlēto", command=dzest_izveleto).pack(pady=5)
 
 atjaunot_sarakstu()
 logs.mainloop()
