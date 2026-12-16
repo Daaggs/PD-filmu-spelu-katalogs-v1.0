@@ -27,7 +27,11 @@ git clone [https://github.com/](https://github.com/)<tavs-lietotajvards>/<repozi
 cd <repozitorija-nosaukums>
 ```
 ### 3. Palaist programmu
-Atrodoties projekta mapē, terminālī ieraksti: python katalogs_gui.py
+Atrodoties projekta mapē, terminālī ieraksti: 
+
+```bash
+python katalogs_gui.py
+```
 
 ## MI rīku izmantošana
 Pilnīgi visam.
