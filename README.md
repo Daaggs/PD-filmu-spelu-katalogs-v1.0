@@ -11,8 +11,8 @@ Galvenā repozitorija
 1. Izveidot ierobežojumu, vērtējumam, ko var iedot filmai/spēlei. PABEIGTS
 2. Izveidot funkciju izņemt objektu no saraksta. PABEIGTS
 3. Izveidot iespēju rediģēt informāciju par filmu/spēli.
-4. Uzlabot noformējumu.
-5. Izveidot ierobažojumu, kas neļauj izveidot ierakstu ar tukšām ievadēm.
+4. Uzlabot noformējumu. PABEIGTS
+5. Izveidot ierobažojumu, kas neļauj izveidot ierakstu ar tukšām ievadēm. PABEIGTS
 
 ## Kā palaist?
 TODO: pievieno īsu lietotāja ceļvedi.

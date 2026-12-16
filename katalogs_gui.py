@@ -1,6 +1,5 @@
-# Filmu un spēļu katalogs v0.1 (B variants - Tkinter)
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 
 katalogs = [
     {
@@ -40,6 +39,14 @@ katalogs = [
     },
 ]
 
+# --- KRĀSU PALETE ---
+BG_KRAASA = "#1e1e2e"
+KARTES_KRAASA = "#2a2a3c"
+TEKSTA_KRAASA = "#cdd6f4"
+AKCENTS_ZILS = "#89b4fa"
+AKCENTS_SARKANS = "#f38ba8"
+POGAS_TEKSTS = "#11111b"
+
 
 def parbaudit_vertejumu(jauna_vertiba):
     if jauna_vertiba == "":
@@ -53,28 +60,29 @@ def parbaudit_vertejumu(jauna_vertiba):
 def atjaunot_sarakstu():
     saraksta_logs.delete(0, tk.END)
     for ieraksts in katalogs:
-        teksts = f"{ieraksts['nosaukums']} ({ieraksts['tips']}) - {ieraksts['vertejums']}/10  -  {ieraksts['statuss']}"
+        ikona = "🎬" if ieraksts["tips"] == "Filma" else "🎮"
+        teksts = f" {ikona} {ieraksts['nosaukums']}  |  {ieraksts['zanrs']}  |  {ieraksts['vertejums']}/10  ({ieraksts['statuss']})"
         saraksta_logs.insert(tk.END, teksts)
 
 
 def pievienot_ierakstu():
-    n = ievade_nosaukums.get()
+    n = ievade_nosaukums.get().strip()
     t = tips_var.get()
-    z = ievade_zanrs.get()
-    v_teksts = ievade_vertejums.get()
-    s = ievade_statuss.get()
+    z = ievade_zanrs.get().strip()
+    v_teksts = ievade_vertejums.get().strip()
+    s = statuss_var.get()
 
-    if v_teksts == "":
-        messagebox.showwarning("Kļūda", "Lūdzu, ievadi vērtējumu no 0 līdz 10!")
+    if not n or not z or v_teksts == "":
+        messagebox.showwarning(
+            "Kļūda", "Lūdzu, aizpildi visus laukus (Nosaukums, Žanrs, Vērtējums)!"
+        )
         return
-
-    v = int(v_teksts)
 
     katalogs.append({
         "nosaukums": n,
         "tips": t,
         "zanrs": z,
-        "vertejums": v,
+        "vertejums": int(v_teksts),
         "statuss": s,
     })
 
@@ -82,14 +90,12 @@ def pievienot_ierakstu():
     tips_var.set("Filma")
     ievade_zanrs.delete(0, tk.END)
     ievade_vertejums.delete(0, tk.END)
-    ievade_statuss.delete(0, tk.END)
+    statuss_var.set("Pabeigts")
     atjaunot_sarakstu()
 
 
 def dzest_izveleto():
-    """Atrod iezīmēto rindu Listbox un pajautā apstiprinājumu pirms dzēšanas."""
-    iezimetais = saraksta_logs.curselection()  # Atgriež piem. (0,) vai ()
-
+    iezimetais = saraksta_logs.curselection()
     if not iezimetais:
         messagebox.showwarning(
             "Uzmanību", "Vispirms noklikšķini uz kāda ieraksta sarakstā!"
@@ -99,7 +105,6 @@ def dzest_izveleto():
     indekss = iezimetais[0]
     nosaukums = katalogs[indekss]["nosaukums"]
 
-    # Jā / Nē apstiprinājuma logs
     if messagebox.askyesno(
         "Apstiprinājums", f"Vai tiešām vēlies izdzēst '{nosaukums}'?"
     ):
@@ -108,42 +113,171 @@ def dzest_izveleto():
 
 
 logs = tk.Tk()
-logs.title("Filmu un spēļu katalogs v0.1")
-logs.geometry("450x540")  # Nedaudz palielināts augstums jaunajai pogai
+logs.title("Filmu un spēļu katalogs v1.0")
+logs.geometry("540x560")
+logs.configure(bg=BG_KRAASA)
+logs.resizable(False, False)
 
 parbaudes_komanda = (logs.register(parbaudit_vertejumu), "%P")
 
-tk.Label(logs, text="Mans katalogs").pack()
-
-saraksta_logs = tk.Listbox(logs, width=55, height=10)
-saraksta_logs.pack(pady=5)
-
-tk.Label(logs, text="Nosaukums:").pack()
-ievade_nosaukums = tk.Entry(logs)
-ievade_nosaukums.pack()
-
-tk.Label(logs, text="Tips (Filma/Spēle):").pack()
-tips_var = tk.StringVar(value="Filma")
-izvelne = tk.OptionMenu(logs, tips_var, "Filma", "Spēle")
-izvelne.pack()
-
-tk.Label(logs, text="Žanrs:").pack()
-ievade_zanrs = tk.Entry(logs)
-ievade_zanrs.pack()
-
-tk.Label(logs, text="Vērtējums (0-10):").pack()
-ievade_vertejums = tk.Entry(
-    logs, validate="key", validatecommand=parbaudes_komanda
+virsraksts = tk.Label(
+    logs,
+    text="🍿 Mans Filmu & Spēļu Katalogs",
+    font=("Segoe UI", 16, "bold"),
+    bg=BG_KRAASA,
+    fg=AKCENTS_ZILS,
 )
-ievade_vertejums.pack()
+virsraksts.pack(pady=(15, 10))
 
-tk.Label(logs, text="Statuss (Pabeigts/Plānots):").pack()
-ievade_statuss = tk.Entry(logs)
-ievade_statuss.pack()
+saraksta_ramis = tk.Frame(logs, bg=BG_KRAASA)
+saraksta_ramis.pack(padx=20, pady=5, fill=tk.X)
 
-tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=5)
+ritjosla = tk.Scrollbar(saraksta_ramis)
+ritjosla.pack(side=tk.RIGHT, fill=tk.Y)
 
-tk.Button(logs, text="Dzēst izvēlēto", command=dzest_izveleto).pack(pady=5)
+saraksta_logs = tk.Listbox(
+    saraksta_ramis,
+    height=9,
+    font=("Segoe UI", 10),
+    bg=KARTES_KRAASA,
+    fg=TEKSTA_KRAASA,
+    selectbackground=AKCENTS_ZILS,
+    selectforeground=POGAS_TEKSTS,
+    borderwidth=0,
+    highlightthickness=1,
+    highlightbackground="#45475a",
+    activestyle="none",
+    yscrollcommand=ritjosla.set,
+)
+saraksta_logs.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+ritjosla.config(command=saraksta_logs.yview)
+
+ievades_ramis = tk.Frame(logs, bg=KARTES_KRAASA, padx=20, pady=15)
+ievades_ramis.pack(padx=20, pady=15, fill=tk.X)
+
+# --- STILS AR TUMŠU TEKSTU IZVĒLNĒM ---
+stils = ttk.Style()
+stils.theme_use("clam")
+stils.configure(
+    "TCombobox",
+    fieldbackground="#cdd6f4",
+    background=AKCENTS_ZILS,
+    foreground="#11111b",
+    arrowcolor="#11111b",
+)
+
+stils.map(
+    "TCombobox",
+    fieldbackground=[("readonly", "#cdd6f4")],
+    foreground=[("readonly", "#11111b")],
+    selectbackground=[("readonly", "#cdd6f4")],
+    selectforeground=[("readonly", "#11111b")],
+)
+
+logs.option_add("*TCombobox*Listbox.background", "#cdd6f4")
+logs.option_add("*TCombobox*Listbox.foreground", "#11111b")
+logs.option_add("*TCombobox*Listbox.selectBackground", AKCENTS_ZILS)
+logs.option_add("*TCombobox*Listbox.selectForeground", "#11111b")
+
+etiketes_stils = {
+    "bg": KARTES_KRAASA,
+    "fg": TEKSTA_KRAASA,
+    "font": ("Segoe UI", 10, "bold"),
+}
+ievades_stils = {
+    "bg": BG_KRAASA,
+    "fg": TEKSTA_KRAASA,
+    "insertbackground": TEKSTA_KRAASA,
+    "font": ("Segoe UI", 10),
+    "relief": "flat",
+    "highlightthickness": 1,
+    "highlightbackground": "#45475a",
+}
+
+tk.Label(ievades_ramis, text="Nosaukums:", **etiketes_stils).grid(
+    row=0, column=0, sticky="w", pady=6
+)
+ievade_nosaukums = tk.Entry(ievades_ramis, width=32, **ievades_stils)
+ievade_nosaukums.grid(row=0, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=4)
+
+tk.Label(ievades_ramis, text="Tips:", **etiketes_stils).grid(
+    row=1, column=0, sticky="w", pady=6
+)
+tips_var = tk.StringVar(value="Filma")
+izvelne_tips = ttk.Combobox(
+    ievades_ramis,
+    textvariable=tips_var,
+    values=["Filma", "Spēle"],
+    state="readonly",
+    font=("Segoe UI", 10),
+)
+izvelne_tips.grid(row=1, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=2)
+
+tk.Label(ievades_ramis, text="Žanrs:", **etiketes_stils).grid(
+    row=2, column=0, sticky="w", pady=6
+)
+ievade_zanrs = tk.Entry(ievades_ramis, width=32, **ievades_stils)
+ievade_zanrs.grid(row=2, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=4)
+
+tk.Label(ievades_ramis, text="Vērtējums (0-10):", **etiketes_stils).grid(
+    row=3, column=0, sticky="w", pady=6
+)
+ievade_vertejums = tk.Entry(
+    ievades_ramis,
+    width=32,
+    validate="key",
+    validatecommand=parbaudes_komanda,
+    **ievades_stils,
+)
+ievade_vertejums.grid(row=3, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=4)
+
+tk.Label(ievades_ramis, text="Statuss:", **etiketes_stils).grid(
+    row=4, column=0, sticky="w", pady=6
+)
+statuss_var = tk.StringVar(value="Pabeigts")
+izvelne_statuss = ttk.Combobox(
+    ievades_ramis,
+    textvariable=statuss_var,
+    values=["Pabeigts", "Plānots", "Procesā"],
+    state="readonly",
+    font=("Segoe UI", 10),
+)
+izvelne_statuss.grid(row=4, column=1, sticky="ew", padx=(10, 0), pady=6, ipady=2)
+
+ievades_ramis.columnconfigure(1, weight=1)
+
+pogu_ramis = tk.Frame(logs, bg=BG_KRAASA)
+pogu_ramis.pack(pady=5)
+
+poga_pievienot = tk.Button(
+    pogu_ramis,
+    text="➕ Pievienot ierakstu",
+    command=pievienot_ierakstu,
+    font=("Segoe UI", 10, "bold"),
+    bg=AKCENTS_ZILS,
+    fg=POGAS_TEKSTS,
+    activebackground="#b4befe",
+    relief="flat",
+    padx=15,
+    pady=8,
+    cursor="hand2",
+)
+poga_pievienot.pack(side=tk.LEFT, padx=10)
+
+poga_dzest = tk.Button(
+    pogu_ramis,
+    text="🗑️ Dzēst izvēlēto",
+    command=dzest_izveleto,
+    font=("Segoe UI", 10, "bold"),
+    bg=AKCENTS_SARKANS,
+    fg=POGAS_TEKSTS,
+    activebackground="#eba0ac",
+    relief="flat",
+    padx=15,
+    pady=8,
+    cursor="hand2",
+)
+poga_dzest.pack(side=tk.LEFT, padx=10)
 
 atjaunot_sarakstu()
 logs.mainloop()
